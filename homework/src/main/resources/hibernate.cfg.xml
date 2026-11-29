@@ -5,9 +5,9 @@
 <hibernate-configuration>
     <session-factory>
         <property name="hibernate.connection.driver_class">org.postgresql.Driver</property>
-        <property name="hibernate.connection.url">jdbc:postgresql://localhost:5432/user_db</property>
+        <property name="hibernate.connection.url">jdbc:postgresql://localhost:5433/homework</property>
         <property name="hibernate.connection.username">postgres</property>
-        <property name="hibernate.connection.password">PostgrePass123</property>
+        <property name="hibernate.connection.password">secret</property>
 
         <property name="hibernate.connection.pool_size">10</property>
 
