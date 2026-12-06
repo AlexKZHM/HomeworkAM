@@ -4,6 +4,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import com.example.homework.dto.UserEvent;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -12,6 +15,9 @@ import java.util.stream.Collectors;
 public class UserService {
 
     private final UserRepository userRepository;
+
+    @Autowired
+    private KafkaTemplate<String, UserEvent> kafkaTemplate;
 
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
@@ -28,7 +34,7 @@ public class UserService {
     public UserDto getUserById(Long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "Пользователь с id=" + id + " не найден"));
+                "Пользователь с id=" + id + " не найден"));
         return toDto(user);
     }
 
@@ -36,14 +42,16 @@ public class UserService {
     public UserDto createUser(UserDto dto) {
         validate(dto);
         User user = new User(dto.getName().trim(), dto.getEmail().trim(), dto.getAge());
-        return toDto(userRepository.save(user));
+        User saved = userRepository.save(user);
+        kafkaTemplate.send("user-events", new UserEvent("CREATE", saved.getEmail()));
+        return toDto(saved);
     }
 
     @Transactional
     public UserDto updateUser(Long id, UserDto dto) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "Пользователь с id=" + id + " не найден"));
+                "Пользователь с id=" + id + " не найден"));
         if (dto.getName() != null && !dto.getName().trim().isEmpty()) {
             user.setName(dto.getName().trim());
         }
@@ -58,8 +66,9 @@ public class UserService {
 
     @Transactional
     public void deleteUser(Long id) {
-        getUserById(id);
+        UserDto user = getUserById(id);
         userRepository.deleteById(id);
+        kafkaTemplate.send("user-events", new UserEvent("DELETE", user.getEmail()));
     }
 
     private void validate(UserDto dto) {
