@@ -1,0 +1,5 @@
+com\example\notification\service\NotificationService.class
+com\example\notification\controller\NotificationController.class
+com\example\notification\consumer\NotificationConsumer.class
+com\example\notification\NotificationApplication.class
+com\example\notification\dto\UserEvent.class
