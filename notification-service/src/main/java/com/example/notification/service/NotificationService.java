@@ -20,7 +20,7 @@ public class NotificationService {
         String text;
 
         if ("CREATE".equals(operation)) {
-            text = "Здравствуйте! Ваш аккаунт на сайте.";
+            text = "Здравствуйте! Ваш аккаунт на сайте ваш сайт был успешно создан.";
         } else if ("DELETE".equals(operation)) {
             text = "Здравствуйте! Ваш аккаунт был удалён.";
         } else {
