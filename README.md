@@ -14,10 +14,21 @@ docker run --name homework-postgres -e POSTGRES_PASSWORD=secret -e POSTGRES_DB=h
 "src/main/resources/application.properties" - порт там должен быть 5433.
 5) Данные сохраняются между запусками.
 
-*Запуск приложения:
-1) В IDE открыть проект как Maven-проект и запустить класс
+*Запуск Kafka и MailHog (для notification-service):
+1) В папке notification-service выполнить: docker compose up -d
+2) Проверить: "docker ps" - в списке должны быть kafka, zookeeper и mailhog.
+3) MailHog доступен в браузере: http://localhost:8025
+
+*Запуск приложения 1 этап:
+1) В IDE открыть проект homework как Maven-проект и запустить класс
 "com.example.homework.HomeworkApplication" (правой кнопкой по файлу -> Run File).
-2) После запуска API доступен на "http://localhost:8080/api/users" (в браузере откроется JSON-массив, по умолчанию "[]")
+2) API доступен на "http://localhost:8080/api/users" (в браузере откроется JSON-массив, по умолчанию "[]")
+
+*Запуск приложения 2 этап:
+1) В IDE открыть проект notification-service как Maven-проект и запустить класс
+"com.example.notification.NotificationApplication" (правой кнопкой -> Run File).
+2) Проверка: при создании/удалении пользователя через homework в консоли появляется
+"Получено событие из Kafka: CREATE/DELETE для <email>", а письмо приходит в MailHog.
 
 *Команды:
 
@@ -54,7 +65,13 @@ curl -X DELETE http://localhost:8080/api/users/1
 - Запустить снова: "docker start homework-postgres"
 - Проверить статус: "docker ps"
 
+*Остановка Kafka и MailHog:
+- Остановить: в папке notification-service выполнить "docker compose down"
+- Запустить снова: "docker compose up -d"
+
 *Типовые проблемы:
 - "Port 8080 was already in use" - приложение ещё запущено в другой консоли; найдите и остановите его.
 - "Connection refused" при старте - база не запущена; выполните "docker start homework-postgres".
 - Красные подчёркивания в IDE после клонирования - выполните "Очистить и собрать" (Clean and Build), Maven скачает зависимости.
+- Письма не приходят в MailHog - не запущен notification-service или Kafka; проверь "docker ps" и лог notification-service.
+- Тесты notification-service не требуют запущенных Docker и MailHog - они используют встроенный тестовый сервер.
