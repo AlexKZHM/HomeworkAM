@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -24,6 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(UserController.class)
+@Import(UserModelAssembler.class)
 class UserControllerTest {
 
     @Autowired
@@ -45,19 +47,22 @@ class UserControllerTest {
 
         mockMvc.perform(get("/api/users"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(1))
-                .andExpect(jsonPath("$[0].name").value("Test"))
-                .andExpect(jsonPath("$[0].email").value("test@mail.com"))
-                .andExpect(jsonPath("$[0].age").value(30));
+                .andExpect(jsonPath("$._embedded.userDtoList[0].id").value(1))
+                .andExpect(jsonPath("$._embedded.userDtoList[0].name").value("Test"))
+                .andExpect(jsonPath("$._embedded.userDtoList[0].email").value("test@mail.com"))
+                .andExpect(jsonPath("$._embedded.userDtoList[0].age").value(30))
+                .andExpect(jsonPath("$._links.self.href").exists());
     }
 
     @Test
-    void getUserById_returnsUser() throws Exception {
+    void getUserById_returnsUserWithLinks() throws Exception {
         when(userService.getUserById(1L)).thenReturn(testUser);
 
         mockMvc.perform(get("/api/users/1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("Test"));
+                .andExpect(jsonPath("$.name").value("Test"))
+                .andExpect(jsonPath("$._links.self.href").exists())
+                .andExpect(jsonPath("$._links.all-users.href").exists());
     }
 
     @Test
@@ -77,7 +82,8 @@ class UserControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\"Test\",\"email\":\"test@mail.com\",\"age\":30}"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.name").value("Test"));
+                .andExpect(jsonPath("$.name").value("Test"))
+                .andExpect(jsonPath("$._links.self.href").exists());
     }
 
     @Test

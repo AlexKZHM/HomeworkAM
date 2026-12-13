@@ -1,5 +1,9 @@
 package com.example.homework;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.hateoas.CollectionModel;
+import org.springframework.hateoas.EntityModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -11,38 +15,46 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/api/users")
+@Tag(name = "User Controller", description = "Управление пользователями: создание, просмотр, изменение, удаление")
 public class UserController {
 
     private final UserService userService;
+    private final UserModelAssembler assembler;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService, UserModelAssembler assembler) {
         this.userService = userService;
+        this.assembler = assembler;
     }
 
+    @Operation(summary = "Получить всех пользователей")
     @GetMapping
-    public ResponseEntity<List<UserDto>> getAll() {
-        return ResponseEntity.ok(userService.getAllUsers());
+    public CollectionModel<EntityModel<UserDto>> getAll() {
+        return assembler.toCollectionModel(userService.getAllUsers());
     }
 
+    @Operation(summary = "Получить пользователя по id")
     @GetMapping("/{id}")
-    public ResponseEntity<UserDto> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(userService.getUserById(id));
+    public EntityModel<UserDto> getById(@PathVariable Long id) {
+        return assembler.toModel(userService.getUserById(id));
     }
 
+    @Operation(summary = "Создать пользователя")
     @PostMapping
-    public ResponseEntity<UserDto> create(@RequestBody UserDto dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(userService.createUser(dto));
+    public ResponseEntity<EntityModel<UserDto>> create(@RequestBody UserDto dto) {
+        EntityModel<UserDto> model = assembler.toModel(userService.createUser(dto));
+        return ResponseEntity.status(HttpStatus.CREATED).body(model);
     }
 
+    @Operation(summary = "Обновить пользователя по id")
     @PutMapping("/{id}")
-    public ResponseEntity<UserDto> update(@PathVariable Long id, @RequestBody UserDto dto) {
-        return ResponseEntity.ok(userService.updateUser(id, dto));
+    public ResponseEntity<EntityModel<UserDto>> update(@PathVariable Long id, @RequestBody UserDto dto) {
+        EntityModel<UserDto> model = assembler.toModel(userService.updateUser(id, dto));
+        return ResponseEntity.ok(model);
     }
 
+    @Operation(summary = "Удалить пользователя по id")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         userService.deleteUser(id);
