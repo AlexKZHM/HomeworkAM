@@ -1,5 +1,6 @@
 package com.example.notification.controller;
 
+import com.example.notification.dto.OperationType;
 import com.example.notification.service.NotificationService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,7 +19,8 @@ public class NotificationController {
     }
 
     @PostMapping
-    public ResponseEntity<String> sendDirect(@RequestParam String operation, @RequestParam String email) {
+    public ResponseEntity<String> sendDirect(@RequestParam OperationType operation,
+            @RequestParam String email) {
         notificationService.sendNotification(operation, email);
         return ResponseEntity.ok("Письмо отправлено");
     }

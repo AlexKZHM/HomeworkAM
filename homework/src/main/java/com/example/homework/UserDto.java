@@ -1,10 +1,20 @@
 package com.example.homework;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
+@Schema(description = "Пользователь")
 public class UserDto {
 
+    @Schema(description = "Идентификатор", example = "1")
     private Long id;
+
+    @Schema(description = "Имя", example = "Anna")
     private String name;
+
+    @Schema(description = "Email", example = "anna@mail.com")
     private String email;
+
+    @Schema(description = "Возраст", example = "25")
     private int age;
 
     public UserDto() {
