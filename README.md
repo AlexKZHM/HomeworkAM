@@ -3,34 +3,46 @@
 Этот проект представляет собой последовательный сборник выполненных домашних заданий.
 
  # Требования:
+
 - Установить Java JDK 8 (или 11/17).
 - Установить Docker (любая актуальная версия).
 - Проверить версию Java, ввести в командной строке "java -version" (должна быть 1.8.x или выше).
 - Запустить Docker дождаться снизу слева статуса "Engine running".
 
  # Запуск инфраструктуры (база данных, Kafka и MailHog):
+
 1) В папке notification-service выполнить: docker compose up -d
 2) Проверить: "docker ps" - в списке должны быть postgres, kafka, zookeeper и mailhog.
 3) MailHog доступен в браузере: http://localhost:8025
 4) Важно! База доступна на порту 5433. Настройки подключения указаны в файле "src/main/resources/application.properties" - порт там должен быть 5433.
 5) Данные базы сохраняются между запусками. Если нужно полностью сбросить базу и Kafka, выполнить "docker compose down -v" (удалит сохранённые данные).
 
- # Запуск приложения 1 этап:
-1) В IDE открыть проект homework как Maven-проект и запустить класс "com.example.homework.HomeworkApplication" (правой кнопкой по файлу -> Run File).
-2) API доступен на "http://localhost:8080/api/users" (в браузере откроется JSON-массив, по умолчанию "[]")
+ # Запуск приложений в 5 этапов "config-server" -> "eureka-server" -> "notification-service" -> "homework" -> "api-gateway":
 
- # Запуск приложения 2 этап:
-1) В IDE открыть проект notification-service как Maven-проект и запустить класс "com.example.notification.NotificationApplication" (правой кнопкой -> Run File).
-2) Проверка: при создании/удалении пользователя через homework в консоли появляется "Получено событие из Kafka: CREATE/DELETE для <email>", а письмо приходит в MailHog.
+1) В IDE открыть проект config-server как Maven-проект и запустить класс "com.example.config.server.ConfigServerApplication" (правой кнопкой по файлу -> Run File).
+2) В IDE открыть проект eureka-server как Maven-проект и запустить класс  "com.example.eureka.server.EurekaServerApplication"(правой кнопкой по файлу -> Run File).
+3) В IDE открыть проект notification-service как Maven-проект и запустить класс "com.example.notification.NotificationApplication" (правой кнопкой по файлу -> Run File).
+4) В IDE открыть проект homework как Maven-проект и запустить класс "com.example.homework.HomeworkApplication" (правой кнопкой по файлу -> Run File).
+5) В IDE открыть проект api-gateway как Maven-проект и запустить класс "com.example.api.gateway.ApiGatewayApplication" (правой кнопкой по файлу -> Run File).
 
 # Swagger UI:
 
-После запуска homework доступна интерактивная документация API: http://localhost:8080/swagger-ui/index.html
-JSON-спецификация OpenAPI: http://localhost:8080/v3/api-docs
+После запуска всех сервисов интерактивная документация API доступна через gateway: http://localhost:8081/homework/swagger-ui/index.html
+JSON-спецификация OpenAPI: http://localhost:8081/homework/v3/api-docs
 Из Swagger UI можно выполнять запросы напрямую (кнопка Try it out).
+Все запросы идут через api-gateway на порт 8081 с префиксом "/homework".
+
+ # Полезные ссылки (после запуска всех сервисов):
+
+- Eureka (список сервисов и их статус): http://localhost:8761
+- Config Server (JSON с конфигурацией для homework): http://localhost:8888/homework/default
+- Проверка Config Server через gateway: http://localhost:8081/homework/api/config-info (должна появиться надпись "Configuration from Spring Cloud Config Server works!")
+- Swagger UI (документация и тесты API): http://localhost:8081/homework/swagger-ui/index.html
+- MailHog (просмотр писем): http://localhost:8025
 
  # Команды:
 
+(все команды ниже идут с префиксом "/homework" при обращении через gateway: http://localhost:8081/homework/api/...)
 - "GET /api/users" - список пользователей
 - "GET /api/users/{id}" - получить пользователя по id (404, если не найден)
 - "POST /api/users" - создать пользователя (JSON: name, email, age; поле id передавать не нужно, оно генерируется сервером)
@@ -39,11 +51,11 @@ JSON-спецификация OpenAPI: http://localhost:8080/v3/api-docs
 
  # Примеры проверки API (curl):
 
-- Получить список пользователей: curl http://localhost:8080/api/users
-- Получить пользователя по id: curl http://localhost:8080/api/users/1
-- Создать пользователя: curl -X POST http://localhost:8080/api/users -H "Content-Type: application/json" -d "{\"name\":\"Anna\",\"email\":\"anna@mail.com\",\"age\":25}"
-- Обновить пользователя: curl -X PUT http://localhost:8080/api/users/1 -H "Content-Type: application/json" -d "{\"name\":\"Anna2\",\"email\":\"anna2@mail.com\",\"age\":26}"
-- Удалить пользователя: curl -X DELETE http://localhost:8080/api/users/1
+- Получить список пользователей: curl http://localhost:8081/homework/api/users
+- Получить пользователя по id: curl http://localhost:8081/homework/api/users/1
+- Создать пользователя: curl -X POST http://localhost:8081/homework/api/users -H "Content-Type: application/json" -d "{\"name\":\"Anna\",\"email\":\"anna@mail.com\",\"age\":25}"
+- Обновить пользователя: curl -X PUT http://localhost:8081/homework/api/users/1 -H "Content-Type: application/json" -d "{\"name\":\"Anna2\",\"email\":\"anna2@mail.com\",\"age\":26}"
+- Удалить пользователя: curl -X DELETE http://localhost:8081/homework/api/users/1
 
  # Остановка всей инфраструктуры:
 
