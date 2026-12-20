@@ -1,24 +1,25 @@
 package com.example.notification.service;
 
 import com.example.notification.dto.OperationType;
-import org.springframework.beans.factory.annotation.Value;
+import java.util.Locale;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 
 @Service
 public class MessageService {
 
-    @Value("${notification.message.create}")
-    private String createMessage;
+    private final MessageSource messageSource;
 
-    @Value("${notification.message.delete}")
-    private String deleteMessage;
+    public MessageService(MessageSource messageSource) {
+        this.messageSource = messageSource;
+    }
 
     public String getMessage(OperationType operation) {
         switch (operation) {
             case CREATE:
-                return createMessage;
+                return messageSource.getMessage("notification.message.create", null, Locale.getDefault());
             case DELETE:
-                return deleteMessage;
+                return messageSource.getMessage("notification.message.delete", null, Locale.getDefault());
             default:
                 throw new IllegalArgumentException("Неизвестная операция: " + operation);
         }
